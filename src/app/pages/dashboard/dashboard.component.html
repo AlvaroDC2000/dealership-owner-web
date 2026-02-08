@@ -1,0 +1,27 @@
+<div style="padding:16px;">
+    <h2>Owner Dashboard</h2>
+  
+    <div *ngIf="error" style="color:#b91c1c; margin:12px 0;">
+      {{ error }}
+    </div>
+  
+    <div *ngIf="summary" style="display:flex; gap:12px; flex-wrap:wrap; margin-top:12px;">
+      <div style="border:1px solid #e5e7eb; border-radius:12px; padding:12px; min-width:220px;">
+        <div>Sales</div>
+        <h3 style="margin:6px 0;">{{ summary.salesCount }}</h3>
+        <div>Total: {{ summary.salesTotal | number:'1.2-2' }} €</div>
+      </div>
+  
+      <div style="border:1px solid #e5e7eb; border-radius:12px; padding:12px; min-width:220px;">
+        <div>Repairs</div>
+        <h3 style="margin:6px 0;">{{ summary.repairsCount }}</h3>
+        <div>Total: {{ summary.repairsTotal | number:'1.2-2' }} €</div>
+      </div>
+  
+      <div style="border:1px solid #e5e7eb; border-radius:12px; padding:12px; min-width:220px;">
+        <div>Unsold stock</div>
+        <h3 style="margin:6px 0;">{{ summary.unsoldStockCount }}</h3>
+      </div>
+    </div>
+  </div>  
+  

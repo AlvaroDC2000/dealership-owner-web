@@ -1,0 +1,79 @@
+<div style="padding:16px;">
+    <h2>Employees</h2>
+  
+    <!-- Filters section -->
+    <!-- Allows filtering users by dealership, role and active status -->
+    <div style="display:flex; gap:12px; margin:12px 0; flex-wrap:wrap;">
+  
+      <!-- Dealership filter -->
+      <div>
+        <label>Dealership ID</label><br />
+        <input
+          type="number"
+          [(ngModel)]="filters.dealershipId"
+          (change)="loadUsers()"
+          placeholder="Any"
+        />
+      </div>
+  
+      <!-- Role filter -->
+      <div>
+        <label>Role ID</label><br />
+        <input
+          type="number"
+          [(ngModel)]="filters.roleId"
+          (change)="loadUsers()"
+          placeholder="Any"
+        />
+      </div>
+  
+      <!-- Active filter -->
+      <div>
+        <label>Active</label><br />
+        <select [(ngModel)]="filters.active" (change)="loadUsers()">
+          <option [ngValue]="null">Any</option>
+          <option [ngValue]="true">Yes</option>
+          <option [ngValue]="false">No</option>
+        </select>
+      </div>
+    </div>
+  
+    <!-- Loading state -->
+    <div *ngIf="loading">Loading...</div>
+  
+    <!-- Error message -->
+    <div *ngIf="error" style="color:#b91c1c; margin:12px 0;">
+      {{ error }}
+    </div>
+  
+    <!-- Users table -->
+    <table
+      *ngIf="!loading && !error"
+      style="width:100%; border-collapse:collapse; margin-top:12px;"
+    >
+      <thead>
+        <tr>
+          <th style="text-align:left; border-bottom:1px solid #e5e7eb; padding:8px;">ID</th>
+          <th style="text-align:left; border-bottom:1px solid #e5e7eb; padding:8px;">Username</th>
+          <th style="text-align:left; border-bottom:1px solid #e5e7eb; padding:8px;">Full name</th>
+          <th style="text-align:left; border-bottom:1px solid #e5e7eb; padding:8px;">Role</th>
+          <th style="text-align:left; border-bottom:1px solid #e5e7eb; padding:8px;">Dealership</th>
+          <th style="text-align:left; border-bottom:1px solid #e5e7eb; padding:8px;">Active</th>
+        </tr>
+      </thead>
+  
+      <tbody>
+        <tr *ngFor="let u of users">
+          <td style="padding:8px; border-bottom:1px solid #f3f4f6;">{{ u.id }}</td>
+          <td style="padding:8px; border-bottom:1px solid #f3f4f6;">{{ u.username }}</td>
+          <td style="padding:8px; border-bottom:1px solid #f3f4f6;">{{ u.fullName }}</td>
+          <td style="padding:8px; border-bottom:1px solid #f3f4f6;">{{ u.roleName }}</td>
+          <td style="padding:8px; border-bottom:1px solid #f3f4f6;">{{ u.dealershipName }}</td>
+          <td style="padding:8px; border-bottom:1px solid #f3f4f6;">
+            {{ u.active ? 'Yes' : 'No' }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  
