@@ -2,17 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { OwnerApiService, OwnerSummary } from '../../core/services/owner-api.service';
 
-/**
- * DashboardComponent
- *
- * Main dashboard view for the OWNER role.
- * This component retrieves and displays a global business summary:
- * - Total number of sales and sales revenue
- * - Total number of finished repairs and repair revenue
- * - Number of unsold vehicles in stock
- *
- * Data is loaded from the backend through OwnerApiService.
- */
 @Component({
   selector: 'app-dashboard',
   standalone: true,
@@ -22,26 +11,15 @@ import { OwnerApiService, OwnerSummary } from '../../core/services/owner-api.ser
 })
 export class DashboardComponent implements OnInit {
 
-  /**
-   * Summary data returned by the backend API.
-   * It is null until the request completes successfully.
-   */
   summary: OwnerSummary | null = null;
-
-  /**
-   * Error message shown in the UI if the API request fails.
-   */
   error: string | null = null;
 
-  /**
-   * Injects the API service used to retrieve owner-related data.
-   */
+  // Donut configuration
+  readonly r = 42;
+  readonly c = 2 * Math.PI * this.r;
+
   constructor(private api: OwnerApiService) {}
 
-  /**
-   * Lifecycle hook executed when the component is initialized.
-   * Triggers the API call to load the dashboard summary.
-   */
   ngOnInit(): void {
     this.api.getSummary().subscribe({
       next: (data) => {
@@ -51,5 +29,50 @@ export class DashboardComponent implements OnInit {
         this.error = 'Error loading summary';
       }
     });
+  }
+
+  get salesTotal(): number {
+    return this.summary ? Number(this.summary.salesTotal || 0) : 0;
+  }
+
+  get salesCount(): number {
+    return this.summary ? Number(this.summary.salesCount || 0) : 0;
+  }
+
+  get unsoldCount(): number {
+    return this.summary ? Number(this.summary.unsoldStockCount || 0) : 0;
+  }
+
+  // Total vehicles for donut
+  get donutTotal(): number {
+    return this.salesCount + this.unsoldCount;
+  }
+
+  get salesPct(): number {
+    const total = this.donutTotal;
+    return total > 0 ? this.salesCount / total : 0;
+  }
+
+  get stockPct(): number {
+    const total = this.donutTotal;
+    return total > 0 ? this.unsoldCount / total : 0;
+  }
+
+  get salesDash(): string {
+    const v = this.c * this.salesPct;
+    return `${v} ${this.c - v}`;
+  }
+
+  get stockDash(): string {
+    const v = this.c * this.stockPct;
+    return `${v} ${this.c - v}`;
+  }
+
+  get stockOffset(): number {
+    return -this.c * this.salesPct;
+  }
+
+  formatPct(p: number): string {
+    return `${Math.round(p * 100)}%`;
   }
 }

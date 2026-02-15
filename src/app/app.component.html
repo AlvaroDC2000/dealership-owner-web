@@ -1,25 +1,42 @@
-<!--
-  Main application layout for the Owner web interface.
-  This template provides:
-  - A simple top navigation menu
-  - A router outlet where pages are rendered
--->
+<!-- Top navigation bar (only visible when the user is logged in) -->
+<nav class="dp-topbar" *ngIf="auth.isLoggedIn()">
+  <div class="dp-topbar-inner">
 
-<!-- Top navigation bar -->
-<div
-  style="padding:12px; border-bottom:1px solid #e5e7eb; display:flex; gap:12px;"
->
-  <!-- Link to the owner dashboard -->
-  <a routerLink="/dashboard">Dashboard</a>
+    <!-- Brand section -->
+    <div class="dp-brand">
+      <div class="dp-mark">DP</div>
+      <div class="dp-brand-text">
+        <div class="dp-brand-title">Dealership Owner</div>
+        <div class="dp-brand-subtitle">Management portal</div>
+      </div>
+    </div>
 
-  <!-- Link to the employees (users) management page -->
-  <a routerLink="/users">Employees</a>
-</div>
+    <!-- Main navigation links -->
+    <div class="dp-links">
+      <a routerLink="/dashboard" routerLinkActive="active">
+        Dashboard
+      </a>
+      <a routerLink="/users" routerLinkActive="active">
+        Employees
+      </a>
+    </div>
 
-<!--
-  Router outlet:
-  Angular will render the active routed component here
-  (Dashboard, Employees, etc.)
--->
+    <!-- Right section: session info + logout -->
+    <!-- Uses Angular's template variable syntax to extract session data -->
+    <div class="dp-right" *ngIf="auth.getSession() as s">
+      <span class="dp-who">
+        {{ s.fullName }} · {{ s.role }}
+      </span>
+      <button
+        class="btn"
+        type="button"
+        (click)="logout()">
+        Logout
+      </button>
+    </div>
+
+  </div>
+</nav>
+
+<!-- Routed views are rendered here -->
 <router-outlet></router-outlet>
-

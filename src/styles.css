@@ -1,1 +1,209 @@
-/* You can add global styles to this file, and also import other style files */
+/* ======================================================
+   Global theme variables
+   Centralized design tokens for colors, spacing and UI
+   consistency across the entire Owner Portal.
+   ====================================================== */
+
+:root {
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-2: #fbfbfe;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e6e8f0;
+
+  --primary: #2563eb;
+  --primary-2: #1d4ed8;
+
+  --danger: #b91c1c;
+  --success: #047857;
+
+  --shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+  --radius: 14px;
+}
+
+/* Base reset */
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+  color: var(--text);
+  background: var(--bg);
+  position: relative;
+}
+
+/* Background image layer (fixed, subtle branding) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: url("assets/fondoangular.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.55;
+  filter: saturate(1.05) contrast(1.05);
+  z-index: -2;
+}
+
+/* Soft overlay to maintain text readability */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: rgba(246, 247, 251, 0.35);
+  z-index: -1;
+}
+
+/* Links inherit text color */
+a { color: inherit; }
+
+/* Main layout container */
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 18px 16px;
+}
+
+/* Card component */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.card-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-body { padding: 16px; }
+
+/* Typography helpers */
+.h-title {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: -0.2px;
+}
+
+.h-subtitle {
+  margin: 6px 0 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.kpi-title { font-size: 13px; color: var(--muted); margin: 0 0 6px 0; }
+.kpi-value { font-size: 26px; margin: 0; letter-spacing: -0.3px; }
+.kpi-meta { margin: 8px 0 0 0; font-size: 13px; color: var(--muted); }
+
+/* Buttons */
+.btn {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+.btn:hover { background: var(--surface-2); }
+.btn:active { transform: translateY(1px); }
+
+.btn.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.btn.primary:hover {
+  background: var(--primary-2);
+  border-color: var(--primary-2);
+}
+
+/* Form fields */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 12px; color: var(--muted); }
+
+.input, select, input {
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  padding: 0 10px;
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: rgba(37, 99, 235, 0.55);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.10);
+}
+
+/* Messages */
+.msg { font-size: 12px; }
+.msg.error { color: var(--danger); }
+.msg.success { color: var(--success); }
+
+.muted { color: var(--muted); }
+
+/* Table styles */
+.table-wrap {
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th, .table td {
+  padding: 12px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table thead th {
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--surface-2);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.table tbody tr:hover { background: #f7f9ff; }
+
+/* Badges (roles + status) */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.badge.role-owner { border-color: rgba(37, 99, 235, .25); background: rgba(37, 99, 235, .08); }
+.badge.role-sales { border-color: rgba(16, 185, 129, .25); background: rgba(16, 185, 129, .10); }
+.badge.role-mechanic { border-color: rgba(245, 158, 11, .25); background: rgba(245, 158, 11, .10); }
+.badge.role-chief { border-color: rgba(99, 102, 241, .25); background: rgba(99, 102, 241, .10); }
+
+.badge.ok { border-color: rgba(4, 120, 87, .25); background: rgba(4, 120, 87, .10); }
+.badge.no { border-color: rgba(185, 28, 28, .25); background: rgba(185, 28, 28, .08); }

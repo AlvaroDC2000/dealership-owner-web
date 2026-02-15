@@ -1,27 +1,153 @@
-<div style="padding:16px;">
-    <h2>Owner Dashboard</h2>
-  
-    <div *ngIf="error" style="color:#b91c1c; margin:12px 0;">
-      {{ error }}
+<div class="container">
+
+  <div class="header">
+    <div>
+      <!-- Page title and short context for the owner dashboard -->
+      <h2 class="h-title">Owner Dashboard</h2>
+      <p class="h-subtitle">High-level overview of sales, repairs and stock.</p>
     </div>
-  
-    <div *ngIf="summary" style="display:flex; gap:12px; flex-wrap:wrap; margin-top:12px;">
-      <div style="border:1px solid #e5e7eb; border-radius:12px; padding:12px; min-width:220px;">
-        <div>Sales</div>
-        <h3 style="margin:6px 0;">{{ summary.salesCount }}</h3>
-        <div>Total: {{ summary.salesTotal | number:'1.2-2' }} €</div>
+  </div>
+
+  <!-- Error banner (only shown when an error message is present) -->
+  <div *ngIf="error" class="msg error" style="margin:12px 0;">
+    {{ error }}
+  </div>
+
+  <!-- Main dashboard content (only rendered once summary data is available) -->
+  <div *ngIf="summary" class="grid">
+
+    <!-- KPI CARDS -->
+    <div class="kpis">
+
+      <!-- Sales KPI -->
+      <div class="card kpi-card">
+        <div class="card-body">
+          <p class="kpi-title">Sales</p>
+          <p class="kpi-value">{{ summary.salesCount }}</p>
+          <p class="kpi-meta">
+            Total revenue: {{ summary.salesTotal | number:'1.2-2' }} €
+          </p>
+        </div>
       </div>
-  
-      <div style="border:1px solid #e5e7eb; border-radius:12px; padding:12px; min-width:220px;">
-        <div>Repairs</div>
-        <h3 style="margin:6px 0;">{{ summary.repairsCount }}</h3>
-        <div>Total: {{ summary.repairsTotal | number:'1.2-2' }} €</div>
+
+      <!-- Repairs KPI -->
+      <div class="card kpi-card">
+        <div class="card-body">
+          <p class="kpi-title">Repairs</p>
+          <p class="kpi-value">{{ summary.repairsCount }}</p>
+          <p class="kpi-meta">
+            Total (estimated): {{ summary.repairsTotal | number:'1.2-2' }} €
+          </p>
+        </div>
       </div>
-  
-      <div style="border:1px solid #e5e7eb; border-radius:12px; padding:12px; min-width:220px;">
-        <div>Unsold stock</div>
-        <h3 style="margin:6px 0;">{{ summary.unsoldStockCount }}</h3>
+
+      <!-- Unsold stock KPI -->
+      <div class="card kpi-card">
+        <div class="card-body">
+          <p class="kpi-title">Unsold stock</p>
+          <p class="kpi-value">{{ summary.unsoldStockCount }}</p>
+          <p class="kpi-meta">
+            Vehicles not sold yet.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- DONUT CHART -->
+    <div class="card chart-card">
+      <div class="card-header">
+        <div>
+          <!-- Card title / subtitle -->
+          <div style="font-weight:700;">
+            Sold vs Unsold vehicles
+          </div>
+          <div class="muted" style="font-size:12px;">
+            Vehicles sold compared to current unsold stock
+          </div>
+        </div>
+
+        <!-- Extra KPI shown in the chart header -->
+        <div class="muted" style="font-size:12px;">
+          Revenue: {{ salesTotal | number:'1.0-0' }} €
+        </div>
+      </div>
+
+      <div class="card-body chart-body">
+
+        <!-- Donut chart (SVG) -->
+        <div class="donut-wrap">
+          <svg class="donut" viewBox="0 0 120 120">
+
+            <!-- Background ring -->
+            <circle class="ring" cx="60" cy="60" [attr.r]="r"></circle>
+
+            <!-- Sold segment (dasharray computed in component) -->
+            <circle
+              class="arc sales"
+              cx="60" cy="60"
+              [attr.r]="r"
+              [attr.stroke-dasharray]="salesDash"
+              stroke-dashoffset="0">
+            </circle>
+
+            <!-- Unsold segment (starts after the sold segment) -->
+            <circle
+              class="arc stock"
+              cx="60" cy="60"
+              [attr.r]="r"
+              [attr.stroke-dasharray]="stockDash"
+              [attr.stroke-dashoffset]="stockOffset">
+            </circle>
+
+            <!-- Center label -->
+            <text x="60" y="58" text-anchor="middle" class="donut-label">
+              {{ salesCount }}
+            </text>
+            <text x="60" y="74" text-anchor="middle" class="donut-sublabel">
+              sold
+            </text>
+
+          </svg>
+        </div>
+
+        <!-- LEGEND -->
+        <div class="legend">
+
+          <!-- Sold legend row -->
+          <div class="legend-item">
+            <span class="dot sales"></span>
+            <div class="legend-text">
+              <div class="legend-title">Sold vehicles</div>
+              <div class="legend-sub">
+                {{ summary.salesCount }} vehicles · 
+                {{ summary.salesTotal | number:'1.2-2' }} € · 
+                {{ formatPct(salesPct) }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Unsold legend row -->
+          <div class="legend-item">
+            <span class="dot stock"></span>
+            <div class="legend-text">
+              <div class="legend-title">Unsold vehicles</div>
+              <div class="legend-sub">
+                {{ summary.unsoldStockCount }} vehicles · 
+                {{ formatPct(stockPct) }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Fallback message when totals are not available -->
+          <div *ngIf="donutTotal <= 0" class="legend-item muted">
+            No chart data available yet.
+          </div>
+
+        </div>
+
       </div>
     </div>
-  </div>  
-  
+
+  </div>
+</div>

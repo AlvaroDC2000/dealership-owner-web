@@ -1,15 +1,31 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { appConfig } from './app/app.config';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+
 import { AppComponent } from './app/app.component';
+import { routes } from './app/app.routes';
 
 /**
- * Application entry point.
+ * Application bootstrap entry point.
  *
- * Bootstraps the Angular application using the standalone
- * component architecture.
- *
- * - AppComponent is the root component.
- * - appConfig provides global configuration (routing, HTTP, etc.).
+ * Initializes the Angular application using the standalone API.
+ * Instead of bootstrapping an NgModule, the root component
+ * (AppComponent) is bootstrapped directly.
  */
-bootstrapApplication(AppComponent, appConfig)
-  .catch((err) => console.error(err));
+bootstrapApplication(AppComponent, {
+
+  /**
+   * Global providers available at application startup.
+   *
+   * - HttpClient for backend communication.
+   * - Router configured with the application routes.
+   */
+  providers: [
+    provideHttpClient(),
+    provideRouter(routes)
+  ]
+
+/**
+ * Logs any bootstrap error to the console.
+ */
+}).catch(err => console.error(err));

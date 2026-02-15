@@ -1,0 +1,42 @@
+<div class="page">
+  <div class="card">
+
+    <!-- Login title -->
+    <h2 class="title">Owner login</h2>
+
+    <!-- Username field (two-way bound to component property) -->
+    <div class="field">
+      <label>Username</label>
+      <input
+        [(ngModel)]="username"
+        placeholder="e.g. owner" />
+    </div>
+
+    <!-- Password field (two-way bound, masked input) -->
+    <div class="field">
+      <label>Password</label>
+      <input
+        [(ngModel)]="password"
+        type="password"
+        placeholder="Your password" />
+    </div>
+
+    <!-- Action row: submit button + error message -->
+    <div class="actions">
+
+      <!-- Submit button disabled while request is in progress -->
+      <button
+        class="btn primary"
+        (click)="submit()"
+        [disabled]="loading">
+        {{ loading ? 'Signing in...' : 'Sign in' }}
+      </button>
+
+      <!-- Error message displayed when authentication fails -->
+      <span *ngIf="error" class="msg error">
+        {{ error }}
+      </span>
+
+    </div>
+  </div>
+</div>

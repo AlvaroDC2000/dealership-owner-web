@@ -1,79 +1,146 @@
-<div style="padding:16px;">
-    <h2>Employees</h2>
-  
-    <!-- Filters section -->
-    <!-- Allows filtering users by dealership, role and active status -->
-    <div style="display:flex; gap:12px; margin:12px 0; flex-wrap:wrap;">
-  
-      <!-- Dealership filter -->
+<div class="container">
+  <div class="card">
+    <div class="card-header">
       <div>
-        <label>Dealership ID</label><br />
-        <input
-          type="number"
-          [(ngModel)]="filters.dealershipId"
-          (change)="loadUsers()"
-          placeholder="Any"
-        />
+        <h2 class="h-title">Employees</h2>
+        <p class="h-subtitle">Manage employees and filter by dealership, role and status.</p>
       </div>
-  
-      <!-- Role filter -->
-      <div>
-        <label>Role ID</label><br />
-        <input
-          type="number"
-          [(ngModel)]="filters.roleId"
-          (change)="loadUsers()"
-          placeholder="Any"
-        />
-      </div>
-  
-      <!-- Active filter -->
-      <div>
-        <label>Active</label><br />
-        <select [(ngModel)]="filters.active" (change)="loadUsers()">
-          <option [ngValue]="null">Any</option>
-          <option [ngValue]="true">Yes</option>
-          <option [ngValue]="false">No</option>
-        </select>
+
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <button class="btn" (click)="toggleCreateForm()">
+          {{ showCreateForm ? 'Close' : 'Add employee' }}
+        </button>
+        <span class="muted" style="font-size:12px;">
+          Only Sales and Mechanic roles are available in this version.
+        </span>
       </div>
     </div>
-  
-    <!-- Loading state -->
-    <div *ngIf="loading">Loading...</div>
-  
-    <!-- Error message -->
-    <div *ngIf="error" style="color:#b91c1c; margin:12px 0;">
-      {{ error }}
+
+    <div class="card-body">
+
+      <!-- Create employee form -->
+      <div *ngIf="showCreateForm" class="card" style="box-shadow:none; margin-bottom:14px;">
+        <div class="card-header">
+          <div style="font-weight:700;">Create employee</div>
+          <div class="muted" style="font-size:12px;">Use a temporary password.</div>
+        </div>
+
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="field">
+              <label>Full name</label>
+              <input [(ngModel)]="newEmployee.fullName" placeholder="e.g. Alex Johnson" />
+            </div>
+
+            <div class="field">
+              <label>Username</label>
+              <input [(ngModel)]="newEmployee.username" placeholder="e.g. alex.j" />
+            </div>
+
+            <div class="field">
+              <label>Password</label>
+              <input [(ngModel)]="newEmployee.password" type="password" placeholder="Temporary password" />
+            </div>
+
+            <div class="field">
+              <label>Dealership</label>
+              <select [(ngModel)]="newEmployee.dealershipId" [disabled]="loadingFilters">
+                <option *ngFor="let d of dealerships" [ngValue]="d.id">{{ d.name }}</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Role</label>
+              <select [(ngModel)]="newEmployee.roleId" [disabled]="loadingFilters">
+                <option *ngFor="let r of rolesForCreate" [ngValue]="r.id">{{ r.name }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn primary" (click)="createEmployee()" [disabled]="creating">
+              {{ creating ? 'Creating...' : 'Create' }}
+            </button>
+
+            <span *ngIf="createError" class="msg error">{{ createError }}</span>
+            <span *ngIf="createSuccess" class="msg success">{{ createSuccess }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="filters">
+        <div class="field">
+          <label>Dealership</label>
+          <select [(ngModel)]="filters.dealershipId" (change)="loadUsers()" [disabled]="loadingFilters">
+            <option [ngValue]="null">Any</option>
+            <option *ngFor="let d of dealerships" [ngValue]="d.id">{{ d.name }}</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Role</label>
+          <select [(ngModel)]="filters.roleId" (change)="loadUsers()" [disabled]="loadingFilters">
+            <option [ngValue]="null">Any</option>
+            <option *ngFor="let r of roles" [ngValue]="r.id">{{ r.name }}</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Active</label>
+          <select [(ngModel)]="filters.active" (change)="loadUsers()">
+            <option [ngValue]="null">Any</option>
+            <option [ngValue]="true">Yes</option>
+            <option [ngValue]="false">No</option>
+          </select>
+        </div>
+
+        <div class="filters-actions">
+          <button class="btn" (click)="clearFilters()">Clear filters</button>
+
+          <div class="filters-status">
+            <span *ngIf="loadingFilters" class="muted">Loading filter options...</span>
+            <span *ngIf="!loadingFilters && filtersError" class="msg error">{{ filtersError }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading / error -->
+      <div *ngIf="loading" class="muted" style="margin:12px 0;">Loading...</div>
+      <div *ngIf="!loading && error" class="msg error" style="margin:12px 0;">{{ error }}</div>
+
+      <!-- Table -->
+      <div *ngIf="!loading && !error" class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="width:70px;">ID</th>
+              <th>Username</th>
+              <th>Full name</th>
+              <th>Role</th>
+              <th>Dealership</th>
+              <th style="width:110px;">Active</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let u of users">
+              <td>{{ u.id }}</td>
+              <td>{{ u.username }}</td>
+              <td>{{ u.fullName }}</td>
+              <td><span [class]="roleBadgeClass(u.roleName)">{{ u.roleName }}</span></td>
+              <td>{{ u.dealershipName }}</td>
+              <td>
+                <span [class]="activeBadgeClass(u.active)">
+                  {{ u.active ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
     </div>
-  
-    <!-- Users table -->
-    <table
-      *ngIf="!loading && !error"
-      style="width:100%; border-collapse:collapse; margin-top:12px;"
-    >
-      <thead>
-        <tr>
-          <th style="text-align:left; border-bottom:1px solid #e5e7eb; padding:8px;">ID</th>
-          <th style="text-align:left; border-bottom:1px solid #e5e7eb; padding:8px;">Username</th>
-          <th style="text-align:left; border-bottom:1px solid #e5e7eb; padding:8px;">Full name</th>
-          <th style="text-align:left; border-bottom:1px solid #e5e7eb; padding:8px;">Role</th>
-          <th style="text-align:left; border-bottom:1px solid #e5e7eb; padding:8px;">Dealership</th>
-          <th style="text-align:left; border-bottom:1px solid #e5e7eb; padding:8px;">Active</th>
-        </tr>
-      </thead>
-  
-      <tbody>
-        <tr *ngFor="let u of users">
-          <td style="padding:8px; border-bottom:1px solid #f3f4f6;">{{ u.id }}</td>
-          <td style="padding:8px; border-bottom:1px solid #f3f4f6;">{{ u.username }}</td>
-          <td style="padding:8px; border-bottom:1px solid #f3f4f6;">{{ u.fullName }}</td>
-          <td style="padding:8px; border-bottom:1px solid #f3f4f6;">{{ u.roleName }}</td>
-          <td style="padding:8px; border-bottom:1px solid #f3f4f6;">{{ u.dealershipName }}</td>
-          <td style="padding:8px; border-bottom:1px solid #f3f4f6;">
-            {{ u.active ? 'Yes' : 'No' }}
-          </td>
-        </tr>
-      </tbody>
-    </table>
   </div>
-  
+</div>
+
